@@ -79,6 +79,8 @@ const pageTableau = document.getElementById("page-tableau");
 let graphiqueRepartition = null;
 let graphiqueMensuel = null;
 
+Chart.register(ChartDataLabels);
+
 document.querySelector(".achats").addEventListener("click", function() {
     accueil.hidden = true;
     pageAchats.hidden = false;
@@ -147,6 +149,15 @@ function dateDuJour() {
 
     return `${annee}-${mois}-${jour}`;
 }
+
+
+// Conversion de date au format français
+function formaterDate(date) {
+    if (!date) return "";
+    const morceaux = date.split("-");
+    return morceaux[2] + "/" + morceaux[1] + "/" + morceaux[0];
+}
+
 
 document.getElementById("date-achat").value = dateDuJour();
 
@@ -1062,15 +1073,39 @@ graphiqueMensuel = new Chart(
             ]
         },
 
+    
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            layout: {
+                padding: {
+                    top: 25
+                }
+            },
+            plugins: {
+                datalabels: {
+                    display: function(context) {
+                        return context.dataset.data[context.dataIndex] > 0;
+                    },
+                    anchor: "end",
+                    align: "top",
+                    formatter: function(valeur) {
+                        return valeur.toFixed(2) + " €";
+                    },
+                    font: {
+                        weight: "bold",
+                        size: 11
+                    },
+                    color: "#333"
+                }
+            },
             scales: {
                 y: {
                     beginAtZero: true
                 }
             }
         }
+    
     }
 );
 
@@ -1223,7 +1258,7 @@ function afficherOperationsHistorique() {
         const informations = document.createElement("p");
 
         informations.textContent =
-            "Date : " + operation.date +
+            "Date : " + formaterDate(operation.date) +
             " | Catégorie : " + operation.categorie +
             " | Prix : " + convertirPrix(operation.prix).toFixed(2) + " €";
 
