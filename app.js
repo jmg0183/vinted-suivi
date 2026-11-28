@@ -406,7 +406,7 @@ function afficherListeAchats() {
 
             const informations = document.createElement("p");
             informations.textContent =
-                "Date : " + achat.date +
+                "Date : " + formaterDate(achat.date) +
                 " | Catégorie : " + achat.categorie +
                 " | Prix : " + convertirPrix(achat.prix).toFixed(2) + " €";
 
@@ -873,7 +873,7 @@ function afficherListeVentes() {
 
             const informations = document.createElement("p");
             informations.textContent =
-                "Date : " + vente.date +
+                "Date : " + formaterDate(vente.date) +
                 " | Catégorie : " + vente.categorie +
                 " | Prix : " + convertirPrix(vente.prix).toFixed(2) + " €";
 
