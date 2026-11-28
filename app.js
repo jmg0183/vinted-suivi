@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// 15-11-26
+// 28-11-26
 // =====================================
 
 const DB_NAME = "VintedDatabase";
