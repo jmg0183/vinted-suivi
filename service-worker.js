@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "vinted-v10";
+const CACHE_NAME = "vinted-v11";
 
 const FICHIERS = [
     "./",
