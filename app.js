@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// 28-11-26
+// 28-12-26
 // =====================================
 
 const DB_NAME = "VintedDatabase";
@@ -91,10 +91,273 @@ document.querySelector(".sauvegarde").addEventListener("click", function() {
     document.getElementById("page-sauvegarde").hidden = false;
 });
 
+document.querySelector(".impression").addEventListener("click", () => {
+    accueil.hidden = true;
+    document.getElementById("page-impression").hidden = false;
+
+    chargerAnneesImpression();
+});
+
 document.getElementById("retour-sauvegarde").addEventListener("click", function() {
     document.getElementById("page-sauvegarde").hidden = true;
     document.getElementById("accueil").hidden = false;
 });
+
+document.getElementById("retour-impression").addEventListener("click", () => {
+    document.getElementById("page-impression").hidden = true;
+    accueil.hidden = false;
+});
+
+function chargerAnneesImpression() {
+
+    const transaction = db.transaction(
+        ["achats", "ventes"],
+        "readonly"
+    );
+
+    const requeteAchats =
+        transaction.objectStore("achats").getAll();
+
+    const requeteVentes =
+        transaction.objectStore("ventes").getAll();
+
+    transaction.oncomplete = function() {
+
+        const annees = new Set();
+
+        [...requeteAchats.result, ...requeteVentes.result]
+            .forEach(operation => {
+                if (operation.date) {
+                    annees.add(operation.date.substring(0, 4));
+                }
+            });
+
+        const select = document.getElementById("impression-annee");
+
+        select.innerHTML = '<option value="toutes">Toutes les années</option>';
+
+        [...annees].sort().reverse().forEach(annee => {
+            const option = document.createElement("option");
+            option.value = annee;
+            option.textContent = annee;
+            select.appendChild(option);
+        });
+    };
+}
+
+document.getElementById("preparer-impression")
+    .addEventListener("click", function() {
+
+        const annee = document.getElementById("impression-annee").value;
+        const mois = document.getElementById("impression-mois").value;
+        const type = document.getElementById("impression-type").value;
+
+        const transaction = db.transaction(
+            ["achats", "ventes"],
+            "readonly"
+        );
+
+        const requeteAchats =
+            transaction.objectStore("achats").getAll();
+
+        const requeteVentes =
+            transaction.objectStore("ventes").getAll();
+
+        transaction.oncomplete = function() {
+
+            function filtrerOperations(operations) {
+                return operations.filter(operation => {
+
+                    if (annee !== "toutes" &&
+                        !operation.date.startsWith(annee)) {
+                        return false;
+                    }
+
+                    if (mois !== "tous" &&
+                        operation.date.substring(5, 7) !== mois) {
+                        return false;
+                    }
+
+                    return true;
+                });
+            }
+
+            const achats = type === "ventes"
+                ? []
+                : filtrerOperations(requeteAchats.result);
+
+            const ventes = type === "achats"
+                ? []
+                : filtrerOperations(requeteVentes.result);
+
+            afficherRapportImpression(achats, ventes, annee, mois);
+        };
+    });
+
+function afficherRapportImpression(achats, ventes, annee, mois) {
+
+    const rapport = document.getElementById("rapport-impression");
+
+    const nomsMois = [
+        "Janvier", "Février", "Mars", "Avril",
+        "Mai", "Juin", "Juillet", "Août",
+        "Septembre", "Octobre", "Novembre", "Décembre"
+    ];
+
+    let periode = annee === "toutes" ? "Toutes les années" : annee;
+
+    if (mois !== "tous") {
+        periode += " - " + nomsMois[Number(mois) - 1];
+    }
+
+    function creerTableau(titre, operations) {
+
+        let total = 0;
+
+        let lignes = operations.map(operation => {
+
+            const prix = convertirPrix(operation.prix);
+            total += prix;
+
+            return `
+                <tr>
+                    <td>${formaterDate(operation.date)}</td>
+                    <td>${operation.designation}</td>
+                    <td>${prix.toFixed(2)} €</td>
+                </tr>
+            `;
+        }).join("");
+
+        if (operations.length === 0) {
+            lignes = `
+                <tr>
+                    <td colspan="3">Aucune opération</td>
+                </tr>
+            `;
+        }
+
+        return `
+            <h2>${titre}</h2>
+
+            <table border="1" cellspacing="0" cellpadding="6" width="100%">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Désignation</th>
+                        <th>Montant</th>
+                    </tr>
+                </thead>
+
+                <tbody>${lignes}</tbody>
+            </table>
+
+            <p><strong>Total ${titre.toLowerCase()} : ${total.toFixed(2)} €</strong></p>
+        `;
+    }
+
+    const totalAchats = achats.reduce(
+        (total, achat) => total + convertirPrix(achat.prix), 0
+    );
+
+    const totalVentes = ventes.reduce(
+        (total, vente) => total + convertirPrix(vente.prix), 0
+    );
+
+    rapport.innerHTML = `
+        <h1>ÉTAT DES ACHATS ET DES VENTES</h1>
+        <h3>Période : ${periode}</h3>
+
+        ${achats.length > 0 || ventes.length === 0
+            ? creerTableau("Achats", achats)
+            : ""}
+
+        ${ventes.length > 0 || achats.length === 0
+            ? creerTableau("Ventes", ventes)
+            : ""}
+
+        <hr>
+
+        <h3>Total des achats : ${totalAchats.toFixed(2)} €</h3>
+        <h3>Total des ventes : ${totalVentes.toFixed(2)} €</h3>
+        <h2>Solde : ${(totalVentes - totalAchats).toFixed(2)} €</h2>
+
+        <button id="imprimer-rapport">🖨️ Imprimer cet état</button>
+    `;
+
+    rapport.hidden = false;
+}
+
+document.getElementById("rapport-impression")
+    .addEventListener("click", function(event) {
+
+        if (event.target.id !== "imprimer-rapport") {
+            return;
+        }
+
+        const contenu = document.getElementById("rapport-impression").innerHTML;
+
+        const fenetre = window.open("", "_blank");
+
+        if (!fenetre) {
+            alert("Autorise l'ouverture des fenêtres pour imprimer.");
+            return;
+        }
+
+        fenetre.document.write(`
+            <!DOCTYPE html>
+            <html lang="fr">
+            <head>
+                <meta charset="UTF-8">
+                <title>État des achats et des ventes</title>
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        margin: 20px;
+                        color: black;
+                    }
+
+                    h1, h2, h3 {
+                        text-align: center;
+                    }
+
+                    table {
+                        border-collapse: collapse;
+                        margin-bottom: 15px;
+                    }
+
+                    th, td {
+                        border: 1px solid black;
+                        padding: 8px;
+                        text-align: left;
+                    }
+
+                    th {
+                        background: #eeeeee;
+                    }
+
+                    button {
+                        display: none;
+                    }
+
+                    @page {
+                        size: A4;
+                        margin: 15mm;
+                    }
+                </style>
+            </head>
+            <body>
+                ${contenu}
+            </body>
+            </html>
+        `);
+
+        fenetre.document.close();
+        fenetre.focus();
+
+        fenetre.onload = function() {
+            fenetre.print();
+        };
+    });
 
 document.getElementById("retour-accueil")
     .addEventListener("click", function() {
