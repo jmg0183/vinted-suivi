@@ -1,4 +1,4 @@
-<!-- Main 28-11-2026 -->
+<!-- Main 28-12-2026 -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -51,6 +51,12 @@
                 <p>Protéger mes achats et mes ventes</p>
             </div>
 
+            <div class="tuile impression" data-page="impression">
+                <span>🖨️</span>
+                <h3>IMPRESSION</h3>
+                <p>Imprimer mes achats et mes ventes</p>
+            </div>
+
         </div>
     </section>
 
@@ -86,6 +92,48 @@
         >
 
     </section>
+
+    <section id="page-impression" hidden>
+        <div class="barre-actions-liste">
+            <h2>🖨️ IMPRESSION</h2>
+            <button id="retour-impression">← Retour à l'accueil</button>
+        </div>
+
+        <h3>Choix de la période</h3>
+
+        <label for="impression-annee">Année :</label>
+        <select id="impression-annee">
+            <option value="toutes">Toutes les années</option>
+        </select>
+
+        <label for="impression-mois">Mois :</label>
+        <select id="impression-mois">
+            <option value="tous">Toute l'année</option>
+            <option value="01">Janvier</option>
+            <option value="02">Février</option>
+            <option value="03">Mars</option>
+            <option value="04">Avril</option>
+            <option value="05">Mai</option>
+            <option value="06">Juin</option>
+            <option value="07">Juillet</option>
+            <option value="08">Août</option>
+            <option value="09">Septembre</option>
+            <option value="10">Octobre</option>
+            <option value="11">Novembre</option>
+            <option value="12">Décembre</option>
+        </select>
+
+        <label for="impression-type">Opérations :</label>
+        <select id="impression-type">
+            <option value="toutes">Achats et ventes</option>
+            <option value="achats">Achats uniquement</option>
+            <option value="ventes">Ventes uniquement</option>
+        </select>
+
+        <button id="preparer-impression">Afficher l'état</button>
+
+        <div id="rapport-impression" hidden></div>
+</section>
 
     <!-- PAGE HISTORIQUE -->
     <section id="page-historique" hidden>
