@@ -351,13 +351,13 @@ document.getElementById("rapport-impression")
             </html>
         `);
 
-        fenetre.document.close();
-        fenetre.focus();
+    fenetre.document.close();
+    fenetre.focus();
 
-        fenetre.onload = function() {
-            fenetre.print();
-        };
-    });
+    setTimeout(function() {
+        fenetre.print();
+    }, 500);    
+        });
 
 document.getElementById("retour-accueil")
     .addEventListener("click", function() {
