@@ -531,3 +531,90 @@ main h2 {
     background-color: #dce5e5;
 }
 
+/* =====================================
+   PAGE IMPRESSION
+===================================== */
+
+#page-impression {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 25px;
+}
+
+#page-impression label {
+    display: block;
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 20px;
+    margin-bottom: 8px;
+}
+
+#page-impression select {
+    width: 100%;
+    min-height: 58px;
+    padding: 14px 18px;
+    font-size: 18px;
+    border: 2px solid #999;
+    border-radius: 10px;
+    background: white;
+}
+
+#retour-impression,
+#preparer-impression,
+#imprimer-rapport {
+    min-height: 60px;
+    padding: 16px 25px;
+    font-size: 19px;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+#retour-impression {
+    background: #e8eeee;
+    color: #333;
+}
+
+#preparer-impression,
+#imprimer-rapport {
+    background: #35a9a0;
+    color: white;
+    width: 100%;
+}
+
+/* =====================================
+   IMPRESSION DU RAPPORT
+===================================== */
+
+@media print {
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    #rapport-impression,
+    #rapport-impression * {
+        visibility: visible !important;
+    }
+
+    #rapport-impression {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 10px;
+        background: white;
+        color: black;
+    }
+
+    #imprimer-rapport {
+        display: none !important;
+    }
+
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+}
