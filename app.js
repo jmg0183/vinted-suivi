@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// 28-12-26
+// 29-12-26
 // =====================================
 
 const DB_NAME = "VintedDatabase";
@@ -351,13 +351,9 @@ document.getElementById("rapport-impression")
             </html>
         `);
 
-    fenetre.document.close();
-    fenetre.focus();
-
-    setTimeout(function() {
-        fenetre.print();
-    }, 500);    
-        });
+fenetre.document.close();
+fenetre.focus();
+fenetre.print();    
 
 document.getElementById("retour-accueil")
     .addEventListener("click", function() {
