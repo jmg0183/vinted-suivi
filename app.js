@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// 29-12-26
+// Modifié le 29-12-26 à 17:54
 // =====================================
 
 const DB_NAME = "VintedDatabase";
@@ -294,67 +294,8 @@ document.getElementById("rapport-impression")
             return;
         }
 
-        const contenu = document.getElementById("rapport-impression").innerHTML;
-
-        const fenetre = window.open("", "_blank");
-
-        if (!fenetre) {
-            alert("Autorise l'ouverture des fenêtres pour imprimer.");
-            return;
-        }
-
-        fenetre.document.write(`
-            <!DOCTYPE html>
-            <html lang="fr">
-            <head>
-                <meta charset="UTF-8">
-                <title>État des achats et des ventes</title>
-                <style>
-                    body {
-                        font-family: Arial, sans-serif;
-                        margin: 20px;
-                        color: black;
-                    }
-
-                    h1, h2, h3 {
-                        text-align: center;
-                    }
-
-                    table {
-                        border-collapse: collapse;
-                        margin-bottom: 15px;
-                    }
-
-                    th, td {
-                        border: 1px solid black;
-                        padding: 8px;
-                        text-align: left;
-                    }
-
-                    th {
-                        background: #eeeeee;
-                    }
-
-                    button {
-                        display: none;
-                    }
-
-                    @page {
-                        size: A4;
-                        margin: 15mm;
-                    }
-                </style>
-            </head>
-            <body>
-                ${contenu}
-            </body>
-            </html>
-        `);
-
-fenetre.document.close();
-fenetre.focus();
-fenetre.print();    
-
+        window.print();
+    });
 document.getElementById("retour-accueil")
     .addEventListener("click", function() {
 
