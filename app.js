@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// Modifié le 30-12-26 (2)
+// Modifié le 30-12-26 (3)
 // =====================================
 
 const DB_NAME = "VintedDatabase";
@@ -302,22 +302,47 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
 
 // AJOUT DU PARTAGE IPAD ICI
 
-document.getElementById("partager-rapport")
+    document.getElementById("partager-rapport")
     .addEventListener("click", async function() {
 
-        const texte = rapport.innerText;
+        const element = document.getElementById("rapport-impression");
 
-        if (navigator.share) {
-            try {
-                await navigator.share({
-                    title: "État des achats et des ventes",
-                    text: texte
-                });
-            } catch (erreur) {
-                console.log("Partage annulé :", erreur);
+        const options = {
+            margin: 10,
+            filename: "Etat_Vinted.pdf",
+            image: { type: "jpeg", quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: {
+                unit: "mm",
+                format: "a4",
+                orientation: "portrait"
             }
-        } else {
-            alert("Le partage n'est pas disponible sur cet appareil.");
+        };
+
+        try {
+            const fichierPDF = await html2pdf()
+                .set(options)
+                .from(element)
+                .outputPdf("blob");
+
+            const fichier = new File(
+                [fichierPDF],
+                "Etat_Vinted.pdf",
+                { type: "application/pdf" }
+            );
+
+            if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
+                await navigator.share({
+                    files: [fichier],
+                    title: "État Vinted"
+                });
+            } else {
+                alert("Le partage de PDF n'est pas disponible.");
+            }
+
+        } catch (erreur) {
+            console.error(erreur);
+            alert("Erreur lors de la création du PDF.");
         }
     });
 }
