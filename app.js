@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// Modifié le 30-12-26 (7)
+// Modifié le 30-12-26 (8)
 // =====================================
 
 const DB_NAME = "VintedDatabase";
@@ -309,6 +309,7 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
                 return;
             }
 
+        
             const original = document.getElementById("contenu-pdf");
             const copie = original.cloneNode(true);
 
@@ -317,19 +318,27 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
             copie.style.background = "#ffffff";
             copie.style.color = "#000000";
             copie.style.boxSizing = "border-box";
+            copie.style.display = "block";
+            copie.style.visibility = "visible";
+            copie.style.fontSize = "16px";
 
             const zone = document.createElement("div");
-            zone.style.position = "fixed";
+            zone.style.position = "absolute";
             zone.style.left = "0";
             zone.style.top = "0";
             zone.style.width = "794px";
             zone.style.background = "#ffffff";
             zone.style.zIndex = "99999";
-            zone.appendChild(copie);
+            zone.style.display = "block";
+            zone.style.visibility = "visible";
 
+            zone.appendChild(copie);
             document.body.appendChild(zone);
 
             try {
+                // Laisser Safari afficher le rapport avant la capture
+                await new Promise(resolve => setTimeout(resolve, 300));
+
                 const blob = await html2pdf()
                     .set({
                         margin: 10,
@@ -337,7 +346,8 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
                         html2canvas: {
                             scale: 1,
                             backgroundColor: "#ffffff",
-                            useCORS: true
+                            useCORS: true,
+                            logging: true
                         },
                         jsPDF: {
                             unit: "mm",
@@ -347,6 +357,10 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
                     })
                     .from(copie)
                     .outputPdf("blob");
+
+                if (!blob || blob.size < 1000) {
+                    throw new Error("Le PDF créé est vide ou trop petit.");
+                }
 
                 const fichier = new File(
                     [blob],
@@ -372,6 +386,7 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
             } finally {
                 zone.remove();
             }
+    
         });
 }
 
