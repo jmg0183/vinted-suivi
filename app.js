@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// Modifié le 30-12-26 (3)
+// Modifié le 30-12-26 (4)
 // =====================================
 
 const DB_NAME = "VintedDatabase";
@@ -264,6 +264,7 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
     );
 
     rapport.innerHTML = `
+        <div id="contenu-pdf">
         <h1>ÉTAT DES ACHATS ET DES VENTES</h1>
         <h3>Période : ${periode}</h3>
 
@@ -281,6 +282,8 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
         <h3>Total des ventes : ${totalVentes.toFixed(2)} €</h3>
         <h2>Solde : ${(totalVentes - totalAchats).toFixed(2)} €</h2>
 
+    </div>
+
     <button id="imprimer-rapport">🖨️ Imprimer cet état</button>
 
     <button id="partager-rapport" type="button">
@@ -295,17 +298,13 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
         window.print();
     });
 
-    document.getElementById("imprimer-rapport")
-    .addEventListener("click", function() {
-        window.print();
-    });
 
 // AJOUT DU PARTAGE IPAD ICI
 
     document.getElementById("partager-rapport")
     .addEventListener("click", async function() {
 
-        const element = document.getElementById("rapport-impression");
+        const element = document.getElementById("contenu-pdf");
 
         const options = {
             margin: 10,
