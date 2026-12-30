@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// Modifié le 30-12-26 (4)
+// Modifié le 30-12-26 (5)
 // =====================================
 
 const DB_NAME = "VintedDatabase";
@@ -262,89 +262,120 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
     const totalVentes = ventes.reduce(
         (total, vente) => total + convertirPrix(vente.prix), 0
     );
-
+//****************************************************************
+    
     rapport.innerHTML = `
         <div id="contenu-pdf">
-        <h1>ÉTAT DES ACHATS ET DES VENTES</h1>
-        <h3>Période : ${periode}</h3>
+            <h1>ÉTAT DES ACHATS ET DES VENTES</h1>
+            <h3>Période : ${periode}</h3>
 
-        ${achats.length > 0 || ventes.length === 0
-            ? creerTableau("Achats", achats)
-            : ""}
+            ${achats.length > 0 || ventes.length === 0
+                ? creerTableau("Achats", achats)
+                : ""}
 
-        ${ventes.length > 0 || achats.length === 0
-            ? creerTableau("Ventes", ventes)
-            : ""}
+            ${ventes.length > 0 || achats.length === 0
+                ? creerTableau("Ventes", ventes)
+                : ""}
 
-        <hr>
+            <hr>
 
-        <h3>Total des achats : ${totalAchats.toFixed(2)} €</h3>
-        <h3>Total des ventes : ${totalVentes.toFixed(2)} €</h3>
-        <h2>Solde : ${(totalVentes - totalAchats).toFixed(2)} €</h2>
+            <h3>Total des achats : ${totalAchats.toFixed(2)} €</h3>
+            <h3>Total des ventes : ${totalVentes.toFixed(2)} €</h3>
+            <h2>Solde : ${(totalVentes - totalAchats).toFixed(2)} €</h2>
+        </div>
 
-    </div>
-
-    <button id="imprimer-rapport">🖨️ Imprimer cet état</button>
-
-    <button id="partager-rapport" type="button">
-        📤 Partager / Imprimer sur iPad
-    </button>    
-        `;
+        <button id="imprimer-rapport" type="button">
+            🖨️ Imprimer cet état
+        </button>
+    `;
 
     rapport.hidden = false;
 
     document.getElementById("imprimer-rapport")
-    .addEventListener("click", function() {
-        window.print();
-    });
+        .addEventListener("click", async function() {
 
+            const estIPad =
+                /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === "MacIntel" &&
+                 navigator.maxTouchPoints > 1);
 
-// AJOUT DU PARTAGE IPAD ICI
-
-    document.getElementById("partager-rapport")
-    .addEventListener("click", async function() {
-
-        const element = document.getElementById("contenu-pdf");
-
-        const options = {
-            margin: 10,
-            filename: "Etat_Vinted.pdf",
-            image: { type: "jpeg", quality: 0.98 },
-            html2canvas: { scale: 2 },
-            jsPDF: {
-                unit: "mm",
-                format: "a4",
-                orientation: "portrait"
-            }
-        };
-
-        try {
-            const fichierPDF = await html2pdf()
-                .set(options)
-                .from(element)
-                .outputPdf("blob");
-
-            const fichier = new File(
-                [fichierPDF],
-                "Etat_Vinted.pdf",
-                { type: "application/pdf" }
-            );
-
-            if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
-                await navigator.share({
-                    files: [fichier],
-                    title: "État Vinted"
-                });
-            } else {
-                alert("Le partage de PDF n'est pas disponible.");
+            if (!estIPad) {
+                window.print();
+                return;
             }
 
-        } catch (erreur) {
-            console.error(erreur);
-            alert("Erreur lors de la création du PDF.");
-        }
-    });
+            if (typeof html2pdf === "undefined") {
+                alert("Le module de création PDF est indisponible.");
+                return;
+            }
+
+            const original = document.getElementById("contenu-pdf");
+            const copie = original.cloneNode(true);
+
+            copie.style.width = "794px";
+            copie.style.padding = "20px";
+            copie.style.background = "#ffffff";
+            copie.style.color = "#000000";
+            copie.style.boxSizing = "border-box";
+
+            const zone = document.createElement("div");
+            zone.style.position = "fixed";
+            zone.style.left = "0";
+            zone.style.top = "0";
+            zone.style.width = "794px";
+            zone.style.background = "#ffffff";
+            zone.style.zIndex = "99999";
+            zone.appendChild(copie);
+
+            document.body.appendChild(zone);
+
+            try {
+                const blob = await html2pdf()
+                    .set({
+                        margin: 10,
+                        image: { type: "jpeg", quality: 0.98 },
+                        html2canvas: {
+                            scale: 1,
+                            backgroundColor: "#ffffff",
+                            useCORS: true
+                        },
+                        jsPDF: {
+                            unit: "mm",
+                            format: "a4",
+                            orientation: "portrait"
+                        }
+                    })
+                    .from(copie)
+                    .outputPdf("blob");
+
+                const fichier = new File(
+                    [blob],
+                    "Etat_Vinted.pdf",
+                    { type: "application/pdf" }
+                );
+
+                if (navigator.canShare &&
+                    navigator.canShare({ files: [fichier] })) {
+
+                    await navigator.share({
+                        files: [fichier],
+                        title: "État Vinted"
+                    });
+
+                } else {
+                    alert("Le partage de PDF n'est pas disponible.");
+                }
+
+            } catch (erreur) {
+                console.error(erreur);
+                alert("Erreur lors de la création du PDF.");
+            } finally {
+                zone.remove();
+            }
+        });
 }
+
+// ***************************************************************************************
 
 document.getElementById("retour-accueil")
     .addEventListener("click", function() {
