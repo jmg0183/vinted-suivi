@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// Modifié le 30-12-26 (6)
+// Modifié le 30-12-26 (7)
 // =====================================
 
 const DB_NAME = "VintedDatabase";
@@ -367,8 +367,8 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
                 }
 
             } catch (erreur) {
-                console.error(erreur);
-                alert("Erreur lors de la création du PDF.");
+                console.error("ERREUR PDF :", erreur);
+                alert("Erreur PDF : " + erreur.message);
             } finally {
                 zone.remove();
             }
