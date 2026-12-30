@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// Modifié le 30-12-26 (1)
+// Modifié le 30-12-26 (2)
 // =====================================
 
 const DB_NAME = "VintedDatabase";
@@ -281,14 +281,44 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
         <h3>Total des ventes : ${totalVentes.toFixed(2)} €</h3>
         <h2>Solde : ${(totalVentes - totalAchats).toFixed(2)} €</h2>
 
-        <button id="imprimer-rapport">🖨️ Imprimer cet état</button>
-    `;
+    <button id="imprimer-rapport">🖨️ Imprimer cet état</button>
+
+    <button id="partager-rapport" type="button">
+        📤 Partager / Imprimer sur iPad
+    </button>    
+        `;
 
     rapport.hidden = false;
 
     document.getElementById("imprimer-rapport")
     .addEventListener("click", function() {
         window.print();
+    });
+
+    document.getElementById("imprimer-rapport")
+    .addEventListener("click", function() {
+        window.print();
+    });
+
+// AJOUT DU PARTAGE IPAD ICI
+
+document.getElementById("partager-rapport")
+    .addEventListener("click", async function() {
+
+        const texte = rapport.innerText;
+
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: "État des achats et des ventes",
+                    text: texte
+                });
+            } catch (erreur) {
+                console.log("Partage annulé :", erreur);
+            }
+        } else {
+            alert("Le partage n'est pas disponible sur cet appareil.");
+        }
     });
 }
 
