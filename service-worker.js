@@ -1,6 +1,6 @@
-// 30-12-2026 (6)
+// 30-12-2026 (7)
 
-const CACHE_NAME = "vinted-v26";
+const CACHE_NAME = "vinted-v27";
 
 const FICHIERS = [
     "./",
