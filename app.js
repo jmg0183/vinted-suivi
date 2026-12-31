@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// Modifié le 31-12-26 (9)
+// Modifié le 31-12-26 (30)
 // =====================================
 
 const DB_NAME = "VintedDatabase";
@@ -295,16 +295,10 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
     document.getElementById("imprimer-rapport")
         .addEventListener("click", async function() {
 
-            const estIPad =
-                /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-                (navigator.platform === "MacIntel" &&
-                 navigator.maxTouchPoints > 1);
-
-            // Sur PC : impression classique
-            if (!estIPad) {
-                window.print();
-                return;
-            }
+        if (!estIPad) {
+            window.print();
+            return;
+        }  
 
             // Sur iPad : création directe du PDF
             try {
@@ -351,7 +345,15 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
                     let total = 0;
                     doc.setFont("helvetica", "normal");
 
-                    operations.forEach(operation => {
+                    const operationsTriees = [...operations].sort((a, b) => {
+                       const convertirDate = date => {
+                            return new Date(date + "T12:00:00").getTime();
+                        };
+
+                        return convertirDate(b.date) - convertirDate(a.date);
+                    });
+
+                    operationsTriees.forEach(operation => {
                         const prix = convertirPrix(operation.prix);
                         total += prix;
 
@@ -428,7 +430,19 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
                     marge, y
                 );
 
+                console.log("Nombre d'achats :", achats.length);
+                console.log("Nombre de ventes :", ventes.length);
+                console.log("Contenu PDF :", doc.output("datauristring").length);
+
                 const blob = doc.output("blob");
+
+                alert(
+                    "PDF généré\n" +
+                    "Achats : " + achats.length + "\n" +
+                    "Ventes : " + ventes.length + "\n" +
+                    "Taille du PDF : " + blob.size + " octets"
+                );
+
                 const fichier = new File(
                     [blob],
                     "Etat_Vinted.pdf",
@@ -757,7 +771,7 @@ function afficherListeAchats() {
         }
 
         // Du plus récent au plus ancien
-        achats.reverse();
+        achats.sort((a, b) => b.date.localeCompare(a.date));
 
         achats.forEach(function(achat) {
 
@@ -1224,7 +1238,7 @@ function afficherListeVentes() {
             return;
         }
 
-        ventes.reverse();
+        ventes.sort((a, b) => b.date.localeCompare(a.date));
 
         ventes.forEach(function(vente) {
 
