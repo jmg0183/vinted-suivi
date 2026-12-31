@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// Modifié le 30-12-26 (8)
+// Modifié le 31-12-26 (9)
 // =====================================
 
 const DB_NAME = "VintedDatabase";
@@ -291,6 +291,7 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
 
     rapport.hidden = false;
 
+    
     document.getElementById("imprimer-rapport")
         .addEventListener("click", async function() {
 
@@ -299,69 +300,135 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
                 (navigator.platform === "MacIntel" &&
                  navigator.maxTouchPoints > 1);
 
+            // Sur PC : impression classique
             if (!estIPad) {
                 window.print();
                 return;
             }
 
-            if (typeof html2pdf === "undefined") {
-                alert("Le module de création PDF est indisponible.");
-                return;
-            }
-
-        
-            const original = document.getElementById("contenu-pdf");
-            const copie = original.cloneNode(true);
-
-            copie.style.width = "794px";
-            copie.style.padding = "20px";
-            copie.style.background = "#ffffff";
-            copie.style.color = "#000000";
-            copie.style.boxSizing = "border-box";
-            copie.style.display = "block";
-            copie.style.visibility = "visible";
-            copie.style.fontSize = "16px";
-
-            const zone = document.createElement("div");
-            zone.style.position = "absolute";
-            zone.style.left = "0";
-            zone.style.top = "0";
-            zone.style.width = "794px";
-            zone.style.background = "#ffffff";
-            zone.style.zIndex = "99999";
-            zone.style.display = "block";
-            zone.style.visibility = "visible";
-
-            zone.appendChild(copie);
-            document.body.appendChild(zone);
-
+            // Sur iPad : création directe du PDF
             try {
-                // Laisser Safari afficher le rapport avant la capture
-                await new Promise(resolve => setTimeout(resolve, 300));
-
-                const blob = await html2pdf()
-                    .set({
-                        margin: 10,
-                        image: { type: "jpeg", quality: 0.98 },
-                        html2canvas: {
-                            scale: 1,
-                            backgroundColor: "#ffffff",
-                            useCORS: true,
-                            logging: true
-                        },
-                        jsPDF: {
-                            unit: "mm",
-                            format: "a4",
-                            orientation: "portrait"
-                        }
-                    })
-                    .from(copie)
-                    .outputPdf("blob");
-
-                if (!blob || blob.size < 1000) {
-                    throw new Error("Le PDF créé est vide ou trop petit.");
+                if (!window.jspdf) {
+                    throw new Error("La bibliothèque jsPDF est indisponible.");
                 }
 
+                const { jsPDF } = window.jspdf;
+
+                const doc = new jsPDF({
+                    orientation: "portrait",
+                    unit: "mm",
+                    format: "a4"
+                });
+
+                const marge = 15;
+                const largeur = 180;
+                let y = 20;
+
+                function verifierPage(hauteur) {
+                    if (y + hauteur > 280) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                }
+
+                function ajouterTableau(titre, operations) {
+                    verifierPage(20);
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(14);
+                    doc.text(titre, marge, y);
+                    y += 9;
+
+                    doc.setFillColor(230, 235, 235);
+                    doc.rect(marge, y - 5, largeur, 9, "F");
+
+                    doc.setFontSize(10);
+                    doc.text("Date", marge + 2, y);
+                    doc.text("Désignation", marge + 32, y);
+                    doc.text("Montant", marge + 145, y);
+                    y += 9;
+
+                    let total = 0;
+                    doc.setFont("helvetica", "normal");
+
+                    operations.forEach(operation => {
+                        const prix = convertirPrix(operation.prix);
+                        total += prix;
+
+                        const designation = doc.splitTextToSize(
+                            String(operation.designation || ""),
+                            105
+                        );
+
+                        const hauteur = Math.max(7, designation.length * 5);
+                        verifierPage(hauteur + 3);
+
+                        doc.text(formaterDate(operation.date), marge + 2, y);
+                        doc.text(designation, marge + 32, y);
+                        doc.text(prix.toFixed(2) + " EUR", marge + 145, y);
+
+                        y += hauteur;
+                        doc.setDrawColor(210, 210, 210);
+                        doc.line(marge, y, 195, y);
+                        y += 3;
+                    });
+
+                    verifierPage(12);
+                    doc.setFont("helvetica", "bold");
+                    doc.text(
+                        "Total " + titre.toLowerCase() + " : " +
+                        total.toFixed(2) + " EUR",
+                        marge,
+                        y + 3
+                    );
+                    y += 14;
+                }
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(17);
+                doc.text(
+                    "ETAT DES ACHATS ET DES VENTES",
+                    105,
+                    y,
+                    { align: "center" }
+                );
+
+                y += 12;
+                doc.setFontSize(12);
+                doc.text("Période : " + periode, marge, y);
+                y += 14;
+
+                if (achats.length > 0 || ventes.length === 0) {
+                    ajouterTableau("Achats", achats);
+                }
+
+                if (ventes.length > 0 || achats.length === 0) {
+                    ajouterTableau("Ventes", ventes);
+                }
+
+                verifierPage(30);
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(12);
+
+                doc.text(
+                    "Total des achats : " + totalAchats.toFixed(2) + " EUR",
+                    marge, y
+                );
+                y += 8;
+
+                doc.text(
+                    "Total des ventes : " + totalVentes.toFixed(2) + " EUR",
+                    marge, y
+                );
+                y += 10;
+
+                doc.setFontSize(15);
+                doc.text(
+                    "Solde : " + (totalVentes - totalAchats).toFixed(2) + " EUR",
+                    marge, y
+                );
+
+                const blob = doc.output("blob");
                 const fichier = new File(
                     [blob],
                     "Etat_Vinted.pdf",
@@ -381,13 +448,13 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
                 }
 
             } catch (erreur) {
-                console.error("ERREUR PDF :", erreur);
-                alert("Erreur PDF : " + erreur.message);
-            } finally {
-                zone.remove();
+                if (erreur.name !== "AbortError") {
+                    console.error("Erreur PDF :", erreur);
+                    alert("Erreur PDF : " + erreur.message);
+                }
             }
-    
         });
+
 }
 
 // ***************************************************************************************
