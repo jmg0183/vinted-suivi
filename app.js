@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// Modifié le 31-12-26 Cache=(35)
+// Modifié le 31-12-26 Cache=(36)
 // =====================================
 
 const DB_NAME = "VintedDatabase";
