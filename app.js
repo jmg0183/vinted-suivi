@@ -2,10 +2,12 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// Modifié le 31-12-26 Cache=(33)
+// Modifié le 31-12-26 Cache=(35)
 // =====================================
 
 const DB_NAME = "VintedDatabase";
+const estIPad = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const DB_VERSION = 1;
 
 // Conversion sécurisée des prix
@@ -303,6 +305,7 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
     
     document.getElementById("imprimer-rapport")
         .addEventListener("click", async function() {
+            alert("Le bouton Imprimer a bien été activé");
 
         if (!estIPad) {
             window.print();
@@ -441,12 +444,7 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
 
                 const blob = doc.output("blob");
 
-                alert(
-                    "PDF généré\n" +
-                    "Achats : " + achats.length + "\n" +
-                    "Ventes : " + ventes.length + "\n" +
-                    "Taille du PDF : " + blob.size + " octets"
-                );
+               
 
                 const fichier = new File(
                     [blob],
