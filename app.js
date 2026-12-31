@@ -2,7 +2,7 @@
 // =====================================
 // APPLICATION SUIVI VINTED
 // Gestion de la base de données
-// Modifié le 31-12-26 Cache=(32)
+// Modifié le 31-12-26 Cache=(33)
 // =====================================
 
 const DB_NAME = "VintedDatabase";
@@ -354,13 +354,9 @@ function afficherRapportImpression(achats, ventes, annee, mois) {
                     let total = 0;
                     doc.setFont("helvetica", "normal");
 
-                    const operationsTriees = [...operations].sort((a, b) => {
-                       const convertirDate = date => {
-                            return new Date(date + "T12:00:00").getTime();
-                        };
-
-                        return convertirDate(b.date) - convertirDate(a.date);
-                    });
+                    const operationsTriees = [...operations].sort((a, b) =>
+                        b.date.localeCompare(a.date)
+                    );
 
                     operationsTriees.forEach(operation => {
                         const prix = convertirPrix(operation.prix);
